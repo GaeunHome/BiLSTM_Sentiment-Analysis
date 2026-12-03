@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 資料集（請自行下載）
+*.csv
+
+# OS
+.DS_Store
+Thumbs.db

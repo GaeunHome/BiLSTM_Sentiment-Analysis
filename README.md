@@ -21,6 +21,14 @@
 
 - Google Colab CPU
 
+## 執行方式
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaeunHome/BiLSTM_Sentiment-Analysis/blob/main/src/BiLSTM_Sentiment_Analysis.ipynb)
+
+1. 從 Kaggle 下載資料集，依上方「前處理」過濾後存成 `train_filtered_file.csv`、`validation_filtered_file.csv`（需含 `text`、`sentiment` 欄位；資料集不放在本 repo）
+2. 將兩個檔案放到 Google 雲端硬碟 `MyDrive/Colab Notebooks/DataSet/`
+3. 以 Colab 開啟 `src/BiLSTM_Sentiment_Analysis.ipynb`，執行時授權掛載雲端硬碟
+
 ## 技術資訊
 
 | 項目 | 說明 |
@@ -33,6 +41,8 @@
 
 ```
 BiLSTM_Sentiment-Analysis/
-├── BiLSTM_Sentiment_Analysis.ipynb   # Jupyter Notebook 主程式
+├── src/
+│   └── BiLSTM_Sentiment_Analysis.ipynb   # Jupyter Notebook 主程式
+├── .gitignore
 └── README.md
 ```
