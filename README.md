@@ -22,7 +22,7 @@
 
 ```
 推文文字
-  │ Tokenizer（以訓練集建立詞典，保留最常見的 10,000 個詞）
+  │ Tokenizer（以訓練集建立詞典，num_words=10000：保留最常見的 9,999 個詞，0 留給補齊）
   │ pad_sequences（統一截斷／補齊為 100 個詞）
   ▼
 Embedding（128 維詞向量）
@@ -49,7 +49,9 @@ Dense（3 類，softmax）──▶ Positive／Negative／Neutral
 | 訓練集準確率（第 5 回合） | 93.84% |
 | 驗證集準確率 | 96.74% |
 
-> 以上數字取自 notebook 中保存的先前執行輸出。這份輸出來自較舊版本的程式（輸出裡有目前程式已不再使用的 `input_length` 參數警告，模型摘要也印在訓練之前，目前的程式是訓練後才印），目前的程式尚未重新執行，結果可能有所不同。
+> 以上數字取自 notebook 中保存的先前執行輸出。這份輸出來自較舊版本的程式（輸出裡有目前程式已不再使用的 `input_length` 參數警告，模型摘要也印在訓練之前，目前的程式是訓練後才印），目前的程式在 2026-12-10 用 `requirements.txt` 的版本於本機（Apple Silicon CPU）重跑一次：訓練集第 5 回合 93.40%、驗證集 95.89%；程式沒有固定亂數種子，每次結果會有些差異。
+>
+> 驗證集準確率比訓練集高，是因為這份資料集的驗證集與訓練集重疊：過濾後驗證集的 828 則推文，同一個 `id` 都出現在訓練集裡（約一半文字完全相同）。所以驗證集準確率會偏高，不代表模型對沒看過的推文的表現。
 
 ## 設備
 
@@ -59,9 +61,21 @@ Dense（3 類，softmax）──▶ Positive／Negative／Neutral
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/GaeunHome/BiLSTM_Sentiment-Analysis/blob/main/src/BiLSTM_Sentiment_Analysis.ipynb)
 
-1. 從 Kaggle 下載資料集，依上方「前處理」過濾後存成 `train_filtered_file.csv`、`validation_filtered_file.csv`（需含 `text`、`sentiment` 欄位）
-2. 將兩個檔案放到 Google 雲端硬碟 `MyDrive/Colab Notebooks/DataSet/`
-3. 以 Colab 開啟 `src/BiLSTM_Sentiment_Analysis.ipynb`，執行時授權掛載雲端硬碟
+1. 從 Kaggle 下載資料集，依上方「前處理」過濾後存成 `train_filtered_file.csv`、`validation_filtered_file.csv`（需含 `text`、`sentiment` 欄位）。Kaggle 的 CSV 沒有標題列，欄位依序是 id、entity、sentiment、text，可以用下面這段過濾：
+
+   ```python
+   import pandas as pd
+
+   cols = ['id', 'entity', 'sentiment', 'text']
+   for src, dst in [('twitter_training.csv', 'train_filtered_file.csv'),
+                    ('twitter_validation.csv', 'validation_filtered_file.csv')]:
+       df = pd.read_csv(src, header=None, names=cols)
+       df[df['sentiment'] != 'Irrelevant'].to_csv(dst, index=False)
+   ```
+
+2. 放資料並執行，Colab 或本機擇一：
+   - **Colab**：將兩個檔案放到 Google 雲端硬碟 `MyDrive/Colab Notebooks/DataSet/`，以 Colab 開啟 `src/BiLSTM_Sentiment_Analysis.ipynb`，執行時授權掛載雲端硬碟
+   - **本機**：建立 `src/DataSet/` 資料夾並放入兩個檔案，`pip install -r requirements.txt` 後用 Jupyter 開啟 `src/BiLSTM_Sentiment_Analysis.ipynb` 執行（不在 Colab 時會自動改讀這個資料夾）
 
 ## 技術資訊
 
@@ -77,7 +91,9 @@ Dense（3 類，softmax）──▶ Positive／Negative／Neutral
 ```
 BiLSTM_Sentiment-Analysis/
 ├── src/
-│   └── BiLSTM_Sentiment_Analysis.ipynb   # Jupyter Notebook 主程式
+│   ├── BiLSTM_Sentiment_Analysis.ipynb   # Jupyter Notebook 主程式
+│   └── DataSet/                          # 本機執行時自己建立，放資料集（不上傳）
+├── requirements.txt                      # 本機執行用的套件
 ├── .gitignore
 └── README.md
 ```
