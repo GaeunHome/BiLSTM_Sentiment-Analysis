@@ -1,0 +1,5 @@
+# 本機執行用（Colab 已內建）；以下是在 Python 3.12 實際跑過的版本
+tensorflow==2.22.0
+pandas==3.1.2
+scikit-learn==1.10.0
+jupyter
